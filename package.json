@@ -1,0 +1,9 @@
+{
+  "name": "hokm-online",
+  "version": "1.0.0",
+  "description": "Online multiplayer Hokm, the Persian trick-taking card game. No dependencies.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

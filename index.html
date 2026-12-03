@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hokm</title>
+<style>
+:root{--bg:#f1ece2;--table:#e4ddcc;--ink:#1d2a2f;--card:#fffdf8;--red:#b3261e;--accent:#0e6b6b;--opp:#a4521c;--line:#c9bfa8;--gold:#b07d00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10191c;--table:#172428;--ink:#eae6da;--card:#f6f2e8;--red:#c0392b;--accent:#4fb3a9;--opp:#e08a5a;--line:#2c3f44;--gold:#e0b050}}
+:root[data-theme="dark"]{--bg:#10191c;--table:#172428;--ink:#eae6da;--card:#f6f2e8;--red:#c0392b;--accent:#4fb3a9;--opp:#e08a5a;--line:#2c3f44;--gold:#e0b050}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+h1,h2{margin:0}h1{font-size:1.5rem}h2{font-size:1.2rem}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+button,input{font:inherit}button{cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:8px 16px;transition:transform .12s,opacity .12s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:default}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:#1d2a2f}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--table);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:.9rem;opacity:.8;margin:0}.lab{font-size:.8rem;opacity:.75}
+.hide{display:none!important}
+.list{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.lob{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.lob small{display:block;opacity:.75}
+.code{font-size:1.5rem;letter-spacing:.15em}
+.grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". t ." "l m r" ". b .";gap:8px;align-items:center;text-align:center}
+.seat{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.9rem}
+.seat.t{grid-area:t}.seat.l{grid-area:l}.seat.r{grid-area:r}.seat.b{grid-area:b}
+.who{padding:3px 10px;border-radius:12px;border:2px solid var(--glow);display:flex;flex-direction:column;line-height:1.2}
+.who small{font-size:.75rem;opacity:.85}
+.mine{--glow:var(--accent)}.opp{--glow:var(--opp)}
+.seat.turn .who{font-weight:700;animation:pulse 1.4s infinite}
+.mid{grid-area:m;font-size:.9rem;display:flex;flex-direction:column;gap:2px}
+.trump{font-size:1.9rem;line-height:1}.trump.pop{animation:pop .5s}
+.card{width:50px;height:74px;border-radius:7px;background:var(--card);border:1px solid #bdb39c;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;line-height:1.1;padding:0;color:#1d2a2f;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.card.r{color:var(--red)}.card .s{font-size:1.4rem}
+.card.slot{background:transparent;border:1px dashed var(--line);box-shadow:none}
+.card.win{border:3px solid var(--gold);animation:win .6s 2}
+.card.mini{width:34px;height:50px;font-size:.8rem}.card.mini .s{font-size:1rem}
+.hand{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:92px;padding-top:10px}
+.hand .card{transition:transform .15s,opacity .15s}
+.hand .card.ok{transform:translateY(-8px);border:2px solid var(--accent)}
+.hand .card.ok:hover{transform:translateY(-14px)}
+.hand .card.no{opacity:.5;cursor:default}
+.from-b{animation:fb .35s ease-out}.from-t{animation:ft .35s ease-out}.from-l{animation:fl .35s ease-out}.from-r{animation:fr .35s ease-out}
+.deal{animation:deal .4s ease-out backwards}
+.last{display:flex;gap:10px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+.lc{display:flex;flex-direction:column;align-items:center;font-size:.7rem;gap:2px;padding:3px;border-radius:6px;border:2px solid transparent}
+.lc.w{border-color:var(--gold)}
+.msg{margin:0;text-align:center;min-height:1.5em}
+.suits{display:flex;gap:8px;justify-content:center}
+.suit{width:52px;height:52px;border-radius:8px;border:2px solid var(--accent);background:var(--card);font-size:1.8rem;animation:pop .4s backwards}
+.legend{display:flex;gap:14px;justify-content:center;font-size:.8rem}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+@keyframes fb{from{transform:translateY(90px) scale(.8);opacity:0}}
+@keyframes ft{from{transform:translateY(-90px) scale(.8);opacity:0}}
+@keyframes fl{from{transform:translateX(-90px) scale(.8);opacity:0}}
+@keyframes fr{from{transform:translateX(90px) scale(.8);opacity:0}}
+@keyframes deal{from{transform:translateY(26px) rotate(-5deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 7px transparent}}
+@keyframes win{50%{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Hokm</h1><span id="hdr" class="note"></span></header>
+<section class="panel" id="menu">
+<div class="row"><label for="name">Your name</label><input id="name" maxlength="16" placeholder="Player"></div>
+<div class="row"><input id="title" maxlength="30" placeholder="Lobby name (optional)"><button class="btn" id="create">Create lobby</button></div>
+<div class="row"><input id="code" maxlength="4" placeholder="Code" style="width:90px;text-transform:uppercase" aria-label="Game code"><button class="btn alt" id="joinCode">Join with code</button></div>
+<h2>Open lobbies</h2>
+<div class="list" id="list" aria-live="polite"></div>
+<p class="note" id="mmsg" role="status"></p>
+</section>
+<section class="panel hide" id="room"></section>
+<p class="note">Rules: the Hakem (♛) sees their first five cards and picks trump. Follow the suit led if you can. Highest trump wins a trick, otherwise the highest card of the suit led. The first team to 7 tricks wins the game, and whoever wins the last trick is the next Hakem.</p>
+</main>
+<script>
+const SY={S:'♠',H:'♥',D:'♦',C:'♣'},RN={11:'J',12:'Q',13:'K',14:'A'},SU=['S','H','D','C'];
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let ME=ls.get('hokmId');if(!ME){ME=Math.random().toString(36).slice(2,12);ls.set('hokmId',ME)}
+let V=null,es=null,seenH=new Set(),seenT=new Set(),prevPhase='',prevTrump='';
+$('name').value=ls.get('hokmName')||'';
+const nm=()=>($('name').value.trim()||'Player').slice(0,16);
+const post=(p,b)=>fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({id:ME,code:V&&V.code},b))}).then(r=>r.json()).catch(()=>({error:'Can’t reach the server.'}));
+const note=t=>$('mmsg').textContent=t;
+async function create(){ls.set('hokmName',nm());const r=await post('create',{name:nm(),title:$('title').value});r.error?note(r.error):enter(r.code)}
+async function join(c){ls.set('hokmName',nm());const r=await post('join',{code:c,name:nm()});r.error?note(r.error):enter(r.code)}
+function enter(c){ls.set('hokmCode',c);if(es)es.close();seenH.clear();seenT.clear();prevPhase='';
+ es=new EventSource('/api/events?code='+c+'&id='+ME);
+ es.onmessage=e=>{const v=JSON.parse(e.data);if(v.gone)return menu();V=v;show();render()}}
+function menu(){if(es)es.close();es=null;V=null;ls.set('hokmCode',null);show();loadRooms()}
+function show(){$('menu').classList.toggle('hide',!!V);$('room').classList.toggle('hide',!V);if(!V)$('hdr').textContent=''}
+async function loadRooms(){if(V)return;try{const l=await(await fetch('/api/rooms')).json();
+ $('list').innerHTML=l.length?l.map(r=>{const ok=r.phase==='lobby'&&r.players<4;
+  return '<div class="lob"><div><b>'+esc(r.title)+'</b><small>'+esc(r.host||'')+' · '+r.players+'/4 players · '+(r.phase==='lobby'?'Waiting':'In progress')+' · '+r.code+'</small></div><button class="btn" '+(ok?'':'disabled')+' data-join="'+r.code+'">Join</button></div>'}).join(''):'<p class="note">No lobbies yet. Create one to get started.</p>'}catch(e){}}
+setInterval(loadRooms,2000);
+const cd=(c,cls,tag,at)=>{const s=c[0],r=+c.slice(1);return '<'+(tag||'div')+' class="card '+((s==='H'||s==='D')?'r ':'')+(cls||'')+'"'+(tag==='button'?' data-card="'+c+'"':'')+' '+(at||'')+' aria-label="'+(RN[r]||r)+' of '+SY[s]+'"><span>'+(RN[r]||r)+'</span><span class="s">'+SY[s]+'</span></'+(tag||'div')+'>'};
+const role=(v,i,me)=>i===v.me?'You':i%2===me%2?'Your partner':'Opponent';
+function lobby(v,me){
+ let h='<h2>'+esc(v.title)+'</h2><p style="margin:0">Code <strong class="code">'+v.code+'</strong></p><p class="note">Friends can join from the lobby list or by entering this code.</p>';
+ h+=v.seats.map((s,i)=>'<div class="lob '+(i%2===me%2?'mine':'opp')+'" style="border-color:var(--glow)"><span>'+(s?esc(s.name):'<i>Empty (computer player)</i>')+'</span><small>'+role(v,i,me)+'</small></div>').join('');
+ h+='<div class="row">'+(v.host?'<button class="btn" data-act="start">Start game</button>':'<span class="note">Waiting for the host to start.</span>')+'<button class="btn alt" data-act="leave">Leave lobby</button></div>';
+ return h}
+function game(v,me){
+ const mt=me%2,pos=['b','l','t','r'],red=t=>t==='H'||t==='D';
+ if(v.phase==='trump'&&prevPhase!=='trump')seenH.clear();
+ if(!v.trick.length)seenT.clear();
+ $('hdr').textContent='Games won: you '+v.scores[mt]+' · opponents '+v.scores[1-mt];
+ const seats=pos.map((p,k)=>{const i=(me+k)%4,s=v.seats[i],pl=v.trick.find(x=>x.seat===i);let a='';
+  if(pl){const key=i+pl.card;if(!seenT.has(key)){seenT.add(key);a=' from-'+p}}
+  return '<div class="seat '+p+' '+(i%2===mt?'mine':'opp')+(v.turn===i?' turn':'')+'"><span class="who">'+(v.hakem===i?'♛ ':'')+esc(s.name)+'<small>'+role(v,i,me)+(s.off?' · away':'')+' · '+s.n+' cards</small></span>'+(pl?cd(pl.card,(v.winner===i?'win':'')+a):'<div class="card slot"></div>')+'</div>'}).join('');
+ const pop=v.trump&&v.trump!==prevTrump?' pop':'';
+ const mid='<div class="mid"><span class="lab">Trump</span><span class="trump'+pop+'" style="color:'+(red(v.trump)?'var(--red)':'inherit')+'">'+(v.trump?SY[v.trump]:'?')+'</span><span>You '+v.tw[mt]+' – '+v.tw[1-mt]+' Them</span><span class="lab">First to 7</span></div>';
+ let msg;
+ if(v.phase==='trump')msg=v.me===v.hakem?'You’re the Hakem. Pick trump from your first five cards.':v.seats[v.hakem].name+' is the Hakem and is choosing trump.';
+ else if(v.phase==='done')msg=(v.winTeam===mt?'Your team wins this game! ':'The other team wins this game. ')+v.seats[v.next].name+' won the last trick and is the next Hakem.';
+ else if(v.turn===v.me)msg='Your turn. Play a highlighted card.';
+ else if(v.turn>=0)msg='Waiting for '+v.seats[v.turn].name+'.';
+ else msg=v.msg;
+ const suits=v.phase==='trump'&&v.me===v.hakem?'<div class="suits">'+SU.map((s,i)=>'<button class="suit" style="animation-delay:'+i*60+'ms;color:'+(red(s)?'var(--red)':'#1d2a2f')+'" data-suit="'+s+'" aria-label="Trump '+SY[s]+'">'+SY[s]+'</button>').join('')+'</div>':'';
+ const last=v.last?'<div class="last"><span class="lab">Last trick</span>'+v.last.cards.map(x=>'<div class="lc'+(x.seat===v.last.w?' w':'')+'">'+cd(x.card,'mini')+'<span>'+esc(v.seats[x.seat].name.split(' ')[0])+(x.seat===v.last.w?' ✓':'')+'</span></div>').join('')+'</div>':'';
+ const my=v.hand.slice().sort((a,b)=>SU.indexOf(a[0])-SU.indexOf(b[0])||+b.slice(1)-+a.slice(1));
+ const hand=my.map((c,i)=>{const nw=!seenH.has(c);seenH.add(c);let st='';
+  if(v.phase==='play'&&v.turn===v.me){const ok=!v.trick.length||c[0]===v.trick[0].card[0]||!v.hand.some(x=>x[0]===v.trick[0].card[0]);st=ok?'ok':'no'}
+  return cd(c,st+(nw?' deal':''),'button',(st==='ok'?'':'disabled ')+(nw?'style="animation-delay:'+i*40+'ms"':''))}).join('');
+ const legend='<div class="legend"><span><span class="dot" style="background:var(--accent)"></span>Your team</span><span><span class="dot" style="background:var(--opp)"></span>Opponents</span></div>';
+ return legend+'<div class="grid">'+seats+mid+'</div><p class="msg" role="status">'+esc(msg||'')+'</p>'+suits+last+'<div class="hand">'+hand+'</div><div class="row" style="justify-content:center">'+(v.phase==='done'&&v.host?'<button class="btn" data-act="next">Next game</button>':'')+'<button class="btn alt" data-act="leave">Quit game</button></div>'}
+function render(){const v=V,me=Math.max(v.me,0);
+ $('room').innerHTML=v.phase==='lobby'?lobby(v,me):game(v,me);
+ if(v.phase==='lobby')$('hdr').textContent='';
+ prevPhase=v.phase;prevTrump=v.trump}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-join],[data-card],[data-suit],[data-act]');if(!t||t.disabled)return;
+ if(t.dataset.join)join(t.dataset.join);
+ else if(t.dataset.card)post('play',{card:t.dataset.card});
+ else if(t.dataset.suit)post('trump',{suit:t.dataset.suit});
+ else if(t.dataset.act==='start')post('start');
+ else if(t.dataset.act==='next')post('next');
+ else if(t.dataset.act==='leave'&&confirm('Leave this game?'))post('leave').then(menu)});
+$('create').onclick=create;
+$('joinCode').onclick=()=>join($('code').value);
+const saved=ls.get('hokmCode');if(saved)enter(saved);else loadRooms();
+</script>
+</body>
+</html>
